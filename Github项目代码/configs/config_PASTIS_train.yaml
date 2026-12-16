@@ -1,0 +1,32 @@
+
+# default_train.yaml	通用默认训练配置（基础模板）。所有任务都会先加载它。
+# config_PASTIS_train.yaml	针对 PASTIS 数据集的训练配置，会覆盖默认配置中的具体参数。
+# config_PASTIS_test_simulation.yaml	用于 PASTIS 数据集的测试 / 模拟推理配置（测试模式专用）。
+
+data:
+    dataset: pastis                     # 数据集名称（代码里用于选择 Dataset 类）
+    # 数据根目录（按实际路径修改）
+    root: /root/autodl-fs/PixDiT_Train_paper
+    # /root/autodl-fs/JJJ_ImgPatches
+    # /root/autodl-fs/SEDiT_train_data
+    # /root/autodl-fs/PASTIS-R-train
+    #E:/博士深度学习/相关研究文献/论文代码/RESTORE-DiT-main/PASTIS-R/PASTIS-R
+    split: train                        # 数据划分：train/val/test（此处为训练）
+    channels: all                       # 输入波段：all 或 bgr-nir（all=全部可用波段）
+    reference_date: "2025-01-01"        # 遥感影像属于哪一年
+    filter_settings:
+        type: cloud-free                # 云过滤策略：只保留无云/低云观测（坏帧由 bad_frames.json 指定）
+        # min_length: 10                # HBK 修改：当前代码未 enforce 最小帧数（不会丢样本/不会 pad），仅保留注释防误解
+        return_valid_obs_only: true     # True=直接丢弃坏帧，仅返回有效帧 → 会导致序列变长/变短（必须在 collate 固定到15帧）
+    crop_settings:
+        enabled: false # True           # 是否随机裁剪 patch（训练时可开增强；你现在关闭=用全图/固定尺寸）
+        shape: ${tuple:32,32}           # 裁剪 patch 尺寸（enabled=false 时一般不生效）
+        type: center                    # 裁剪策略：random/center（enabled=false 时不生效）
+    max_seq_length: 14                  # 时间长度上限（训练时：>15会裁到15；<15由 collate pad 到15）
+    norm: True                          # 是否做 band-wise 归一化（保持与测试一致）
+    rescale: True                       # 是否将像素映射到 [-1,1]（Diffusion 强烈建议 True；训练/测试必须一致）
+    ifCTHW: False                       # 数据张量格式开关（False=常用 B,T,C,H,W；True=可能是 C,T,H,W 等，按代码实现）
+    sats: ["S2", "S1A"]                 # 使用的传感器（S2 光学 + S1A SAR）
+    date_rescale: True                  # 按固定时间粒度重标定日期编码（如 5 天），用于平滑时间变化
+
+# 务必要注意S1A数据的波段数是2，Paris数据是3，非常坑爹的地方，务必搞清楚
