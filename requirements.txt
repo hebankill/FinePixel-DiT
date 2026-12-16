@@ -1,0 +1,35 @@
+# ===============================
+# RS_DiT_HBK - Python 3.10
+# ===============================
+
+# ---- Core DL (torch is installed separately) ----
+diffusers==0.25.0
+einops==0.7.0
+timm==0.9.2
+torchgeometry==0.1.2
+torchinfo==1.7.0
+
+# ---- Numerical / data ----
+numpy==1.26.4
+pandas==2.0.3
+xarray==2024.1.0
+matplotlib==3.6.2
+tqdm==4.64.0
+
+# ---- Config / utils ----
+omegaconf==2.3.0
+PyYAML==6.0.1
+prodict==0.8.18
+nestargs==1.1.0
+
+# ---- Imaging ----
+Pillow==10.0.1
+
+# ---- Segmentation / cloud detection ----
+segmentation_models_pytorch==0.3.3
+
+# ---- Geo (prefer conda-forge install) ----
+geopandas==0.14.2
+
+# ---- Logging ----
+wandb==0.13.9
